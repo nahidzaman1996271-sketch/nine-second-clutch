@@ -1,0 +1,100 @@
+import { GLYPH_HEIGHT, textColumns } from './font'
+
+const FLIP_MS = 110
+const COLOURS = { board: '#141516', off: '#26282a', on: '#f4d03f' }
+
+/** A wall of small discs, black on one side and yellow on the other. Set the dots you want and the board turns them over. */
+export class FlipBoard {
+  cols = 0
+  rows = 0
+  private wanted = new Uint8Array()
+  /** 0 is black, 1 is yellow, anything between is a disc that is turning. */
+  private turned = new Float32Array()
+  private cell = 0
+  private left = 0
+  private top = 0
+  private repaintAll = true
+  private readonly pen: CanvasRenderingContext2D
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly noMotion: () => boolean,
+  ) {
+    const pen = canvas.getContext('2d', { alpha: false })
+    if (!pen) throw new Error('This browser cannot draw on a canvas')
+    this.pen = pen
+  }
+
+  /** Fits whole dots to the canvas. Returns true when the number of dots changed. */
+  resize(): boolean {
+    const scale = Math.min(window.devicePixelRatio || 1, 2)
+    const width = Math.round(this.canvas.clientWidth * scale)
+    const height = Math.round(this.canvas.clientHeight * scale)
+    if (width === this.canvas.width && height === this.canvas.height) return false
+    this.canvas.width = width
+    this.canvas.height = height
+    const across = width > height ? 72 : 40
+    this.cell = Math.max(4, Math.floor(width / across))
+    this.cols = Math.floor(width / this.cell)
+    this.rows = Math.floor(height / this.cell)
+    this.left = Math.floor((width - this.cols * this.cell) / 2)
+    this.top = Math.floor((height - this.rows * this.cell) / 2)
+    this.wanted = new Uint8Array(this.cols * this.rows)
+    this.turned = new Float32Array(this.cols * this.rows)
+    this.repaintAll = true
+    return true
+  }
+
+  fill(on: boolean): void {
+    this.wanted.fill(on ? 1 : 0)
+  }
+
+  set(col: number, row: number, on = true): void {
+    if (col < 0 || row < 0 || col >= this.cols || row >= this.rows) return
+    this.wanted[row * this.cols + col] = on ? 1 : 0
+  }
+
+  rect(col: number, row: number, width: number, height: number, on = true): void {
+    for (let y = row; y < row + height; y++) for (let x = col; x < col + width; x++) this.set(x, y, on)
+  }
+
+  /** Draws centred text. Uses the largest letters that fit, up to `maxSize` dots per letter dot. */
+  text(text: string, middleRow: number, maxSize = 2, on = true): void {
+    const columns = textColumns(text)
+    const size = Math.max(1, Math.min(maxSize, Math.floor((this.cols - 2) / columns.length)))
+    const left = Math.floor((this.cols - columns.length * size) / 2)
+    const top = Math.round(middleRow - (GLYPH_HEIGHT * size) / 2)
+    columns.forEach((bits, x) => {
+      for (let y = 0; y < GLYPH_HEIGHT; y++) {
+        if (bits & (1 << y)) this.rect(left + x * size, top + y * size, size, size, on)
+      }
+    })
+  }
+
+  /** Turns the discs and repaints only the ones that moved. */
+  draw(elapsed: number): void {
+    const { pen, cell } = this
+    if (this.repaintAll) {
+      pen.fillStyle = COLOURS.board
+      pen.fillRect(0, 0, this.canvas.width, this.canvas.height)
+    }
+    const step = this.noMotion() ? 1 : elapsed / FLIP_MS
+    const radius = cell * 0.42
+    for (let i = 0; i < this.wanted.length; i++) {
+      const want = this.wanted[i]!
+      const before = this.turned[i]!
+      if (before === want && !this.repaintAll) continue
+      const now = want > before ? Math.min(want, before + step) : Math.max(want, before - step)
+      this.turned[i] = now
+      const x = this.left + (i % this.cols) * cell
+      const y = this.top + Math.floor(i / this.cols) * cell
+      pen.fillStyle = COLOURS.board
+      pen.fillRect(x, y, cell, cell)
+      pen.fillStyle = now >= 0.5 ? COLOURS.on : COLOURS.off
+      pen.beginPath()
+      pen.ellipse(x + cell / 2, y + cell / 2, radius, radius * Math.max(0.12, Math.abs(1 - 2 * now)), 0, 0, Math.PI * 2)
+      pen.fill()
+    }
+    this.repaintAll = false
+  }
+}
