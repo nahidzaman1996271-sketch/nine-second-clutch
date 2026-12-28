@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { textColumns } from '../src/board/font'
-import { rollingDigits, scramble } from '../src/board/motion'
+import { lightLevel, LIGHT_LEVELS } from '../src/board/light'
+import { rollingDigits, scramble, SPARK_TIME, sparks } from '../src/board/motion'
 
 describe('text decode', () => {
   it('ends as the real word and keeps its length on the way', () => {
@@ -27,5 +28,22 @@ describe('score counter', () => {
       now.forEach((digit, i) => expect(digit).toBeGreaterThanOrEqual(before[i]!))
       before = now
     }
+  })
+})
+
+describe('sparks', () => {
+  it('start at the target, spread out and are gone at the end', () => {
+    const reach = (age: number) => Math.max(...sparks(3, age, 5).map((dot) => Math.hypot(dot.x, dot.y)))
+    expect(sparks(3, 0, 5)).toHaveLength(24)
+    expect(reach(150)).toBeGreaterThan(reach(0))
+    expect(sparks(3, SPARK_TIME * 0.9, 5).length).toBeLessThan(12)
+    expect(sparks(3, SPARK_TIME, 5)).toHaveLength(0)
+  })
+})
+
+describe('light', () => {
+  it('is brightest near the top left and never leaves the range', () => {
+    expect(lightLevel(0.25, 0)).toBeLessThan(lightLevel(1, 1))
+    for (let x = 0; x <= 1; x += 0.1) for (let y = 0; y <= 1; y += 0.1) expect(lightLevel(x, y)).toBeLessThan(LIGHT_LEVELS)
   })
 })

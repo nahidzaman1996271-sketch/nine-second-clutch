@@ -1,8 +1,8 @@
 import { GLYPH_HEIGHT, textColumns } from './font'
+import { BOARD, LAST_POSE, lightLevel, paintDiscs } from './light'
 import { rollingDigits } from './motion'
 
 const FLIP_MS = 110
-const COLOURS = { board: '#141516', off: '#26282a', on: '#f4d03f' }
 
 /** A wall of small discs, black on one side and yellow on the other. Set the dots you want and the board turns them over. */
 export class FlipBoard {
@@ -15,6 +15,9 @@ export class FlipBoard {
   private left = 0
   private top = 0
   private repaintAll = true
+  /** Every light level and every pose of a disc, painted once and then only copied. */
+  private pictures: HTMLCanvasElement | undefined
+  private light = new Uint8Array()
   private readonly pen: CanvasRenderingContext2D
 
   constructor(
@@ -48,6 +51,8 @@ export class FlipBoard {
     this.top = Math.floor((height - this.rows * this.cell) / 2)
     this.wanted = new Uint8Array(this.cols * this.rows)
     this.turned = new Float32Array(this.cols * this.rows)
+    this.light = Uint8Array.from(this.wanted, (_, i) => lightLevel((i % this.cols) / this.cols, Math.floor(i / this.cols) / this.rows))
+    this.pictures = paintDiscs(this.cell)
     this.repaintAll = true
   }
 
@@ -145,27 +150,24 @@ export class FlipBoard {
 
   /** Turns the discs and repaints only the ones that moved. */
   draw(elapsed: number): void {
-    const { pen, cell } = this
+    const { pen, cell, pictures } = this
+    if (!pictures) return
     if (this.repaintAll) {
-      pen.fillStyle = COLOURS.board
+      pen.fillStyle = BOARD
       pen.fillRect(0, 0, this.canvas.width, this.canvas.height)
     }
     const step = this.noMotion() ? 1 : elapsed / FLIP_MS
-    const radius = cell * 0.42
     for (let i = 0; i < this.wanted.length; i++) {
       const want = this.wanted[i]!
       const before = this.turned[i]!
       if (before === want && !this.repaintAll) continue
       const now = want > before ? Math.min(want, before + step) : Math.max(want, before - step)
       this.turned[i] = now
+      const pose = Math.round(now * LAST_POSE)
+      if (pose === Math.round(before * LAST_POSE) && !this.repaintAll) continue
       const x = this.left + (i % this.cols) * cell
       const y = this.top + Math.floor(i / this.cols) * cell
-      pen.fillStyle = COLOURS.board
-      pen.fillRect(x, y, cell, cell)
-      pen.fillStyle = now >= 0.5 ? COLOURS.on : COLOURS.off
-      pen.beginPath()
-      pen.ellipse(x + cell / 2, y + cell / 2, radius, radius * Math.max(0.12, Math.abs(1 - 2 * now)), 0, 0, Math.PI * 2)
-      pen.fill()
+      pen.drawImage(pictures, this.light[i]! * cell, pose * cell, cell, cell, x, y, cell, cell)
     }
     this.repaintAll = false
   }

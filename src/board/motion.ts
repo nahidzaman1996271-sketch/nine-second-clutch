@@ -16,3 +16,18 @@ export function rollingDigits(value: number, share: number): number[] {
     return travel * (1 - (1 - progress) ** 3)
   })
 }
+
+export const SPARK_TIME = 360
+
+/** Short streaks that fly out of a hit target, slow down and drop a little. `seed` makes every hit look different. */
+export function sparks(seed: number, age: number, radius: number): { x: number; y: number }[] {
+  const share = Math.min(1, Math.max(0, age / SPARK_TIME))
+  const out = 1 - (1 - share) ** 2
+  // Two dots behind each other make a short streak, which is easier to see than one dot.
+  return [0, 1].flatMap((behind) => Array.from({ length: 12 }, (_, i) => {
+    const mix = (seed * 37 + i * 53) % 100 / 100
+    const angle = ((i + mix * 0.8) / 12) * Math.PI * 2
+    const reach = radius * (0.9 + (0.9 + mix) * out) - behind
+    return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach + radius * 0.5 * share * share }
+  }).filter((_, i) => share < 0.45 + (0.55 * ((seed + i * 5) % 12)) / 11))
+}

@@ -1,5 +1,5 @@
 import { FlipBoard } from './board/flip-board'
-import { scramble } from './board/motion'
+import { scramble, SPARK_TIME } from './board/motion'
 import { AimRound } from './core/aim'
 import { ClutchRound } from './core/clutch'
 import { checkNickname } from './core/nickname'
@@ -279,7 +279,7 @@ export class Game {
         this.say(reflexMessage(screen.round))
         break
       case 'aim':
-        drawAim(board, screen.round, now)
+        drawAim(board, screen.round, now, this.lessMotion.matches)
         this.say(aimMessage(screen.round))
         break
       case 'clutch':
@@ -302,6 +302,8 @@ export class Game {
     const { screen } = this
     if (screen.name === 'intro' && now - screen.since < DECODE_TIME) return 3
     if (screen.name === 'result' && now - screen.since < COUNT_TIME) return 6
+    const hitAt = screen.name === 'aim' ? screen.round.lastHit?.at : undefined
+    if (hitAt !== undefined && now - hitAt < SPARK_TIME) return 4
     return 1
   }
 

@@ -1,4 +1,5 @@
 import type { FlipBoard } from '../board/flip-board'
+import { SPARK_TIME, sparks } from '../board/motion'
 import { AIM_TIME, type AimRound, type Target, targetSize } from '../core/aim'
 
 const RING_TIME = 220
@@ -17,7 +18,7 @@ export function targetPlace(board: FlipBoard, target: Target): { x: number; y: n
   }
 }
 
-export function drawAim(board: FlipBoard, round: AimRound, now: number): void {
+export function drawAim(board: FlipBoard, round: AimRound, now: number, lessMotion: boolean): void {
   board.fill(false)
   const hit = round.lastHit
   if (hit && now - hit.at < RING_TIME) {
@@ -25,6 +26,10 @@ export function drawAim(board: FlipBoard, round: AimRound, now: number): void {
     const spread = radius * (0.7 + ((now - hit.at) / RING_TIME) * 0.7)
     board.disc(x, y, spread)
     board.disc(x, y, spread - 1.2, false)
+  }
+  if (hit && !lessMotion && now - hit.at < SPARK_TIME) {
+    const { x, y, radius } = targetPlace(board, hit.target)
+    for (const spark of sparks(round.hits, now - hit.at, radius)) board.set(Math.round(x + spark.x), Math.round(y + spark.y))
   }
   if (round.target) {
     const { x, y, radius } = targetPlace(board, round.target)
