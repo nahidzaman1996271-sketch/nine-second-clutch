@@ -160,6 +160,23 @@ button.main:disabled {
   color: var(--board);
 }
 
+.tick {
+  flex: none;
+  width: 1.75rem;
+  margin-left: auto;
+  fill: none;
+  stroke: var(--board);
+  stroke-width: 3.5;
+  stroke-dasharray: 1;
+  animation: draw 0.45s 0.15s ease-out backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
 #result {
   max-width: 44rem;
   margin: 0.5rem auto 0;
@@ -240,6 +257,24 @@ button.main:disabled {
   color: var(--board);
 }
 
+/* A new score opens its own row and pushes the others down. */
+#leaders .new {
+  animation: open 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes open {
+  from {
+    max-height: 0;
+    padding-block: 0;
+    overflow: hidden;
+    transform: translateX(1.5rem);
+  }
+  to {
+    max-height: 3rem;
+    overflow: hidden;
+  }
+}
+
 #no-leaders {
   margin: 0;
   color: var(--quiet);
@@ -300,14 +335,19 @@ button.main:disabled {
     min-height: 3.25rem;
   }
 
+  /* The host puts a small badge in the bottom right corner. Keep buttons and scores clear of it. */
   #controls {
-    padding: 0.5rem 1rem 1rem;
+    padding: 0.5rem 1rem 4rem;
+  }
+
+  [data-screen='result'] #controls {
+    padding-bottom: 1rem;
   }
 
   #side {
     width: 100%;
     max-height: 34dvh;
-    padding: 1rem 1.25rem;
+    padding: 1rem 1.25rem 4rem;
   }
 
   [data-screen='result'] #mute {
@@ -343,7 +383,9 @@ button.main:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shake {
+  .shake,
+  .tick,
+  #leaders .new {
     animation: none;
   }
 }

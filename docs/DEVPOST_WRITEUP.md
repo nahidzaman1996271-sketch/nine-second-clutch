@@ -6,6 +6,8 @@
 
 **Category:** 3, Event Mini Game
 
+**Links:** https://nine-second-clutch.netlify.app and https://github.com/nahidzaman1996271-sketch/nine-second-clutch
+
 ## Inspiration
 
 [Nahid: one or two true sentences on why you picked a booth game.]

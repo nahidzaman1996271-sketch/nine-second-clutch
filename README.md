@@ -2,6 +2,10 @@
 
 A one-minute browser game for an event booth. A fan walks up, plays three quick rounds, and sees their name on the big screen. Everyone in the queue can play the same game on their own phone.
 
+**Play it:** https://nine-second-clutch.netlify.app
+
+**Booth screen:** https://nine-second-clutch.netlify.app/?booth
+
 Made for the Cloud9 x JetBrains "Sky's the Limit" hackathon, category 3 (Event Mini Game).
 
 ![The title on the flip-dot board](docs/images/title.png)

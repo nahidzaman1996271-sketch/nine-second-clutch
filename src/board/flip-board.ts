@@ -1,4 +1,5 @@
 import { GLYPH_HEIGHT, textColumns } from './font'
+import { rollingDigits } from './motion'
 
 const FLIP_MS = 110
 const COLOURS = { board: '#141516', off: '#26282a', on: '#f4d03f' }
@@ -90,6 +91,43 @@ export class FlipBoard {
   /** Turns off everything right of `col`, which makes a scene arrive from the left. */
   cutAfter(col: number): void {
     this.rect(col, 0, this.cols - col, this.rows, false)
+  }
+
+  /** A ring of yellow dots with nothing outside it, for a scene that opens from a point. */
+  openFrom(middleX: number, middleY: number, share: number): void {
+    const reach = Math.hypot(Math.max(middleX, this.cols - middleX), Math.max(middleY, this.rows - middleY)) + 3
+    const radius = share * reach
+    for (let y = 0; y < this.rows; y++) {
+      for (let x = 0; x < this.cols; x++) {
+        const distance = Math.hypot(x - middleX, y - middleY)
+        if (distance > radius) this.set(x, y, false)
+        else if (distance > radius - 3) this.set(x, y)
+      }
+    }
+  }
+
+  /** A number whose digits roll like a mileage counter. `share` goes from 0 to 1, when every digit has stopped. */
+  counter(value: number, middleRow: number, maxSize: number, share: number): void {
+    const digits = rollingDigits(value, share)
+    const width = digits.length * 6 - 1
+    const size = Math.max(1, Math.min(maxSize, Math.floor((this.cols - 2) / width)))
+    const left = Math.floor((this.cols - width * size) / 2)
+    const top = Math.round(middleRow - (GLYPH_HEIGHT * size) / 2)
+    const pitch = (GLYPH_HEIGHT + 2) * size
+    const height = GLYPH_HEIGHT * size
+    digits.forEach((position, index) => {
+      const whole = Math.floor(position)
+      const shift = Math.round((position - whole) * pitch)
+      for (const [digit, offset] of [[whole % 10, -shift], [(whole + 1) % 10, pitch - shift]] as const) {
+        const columns = textColumns(String(digit))
+        const inset = Math.floor((5 - columns.length) / 2)
+        for (let x = 0; x < columns.length * size; x++) {
+          for (let y = Math.max(0, -offset); y < height && y + offset < height; y++) {
+            if (columns[Math.floor(x / size)]! & (1 << Math.floor(y / size))) this.set(left + (index * 6 + inset) * size + x, top + y + offset)
+          }
+        }
+      }
+    })
   }
 
   /** Draws centred text. Uses the largest letters that fit, up to `maxSize` dots per letter dot. */

@@ -1,4 +1,5 @@
 import { FlipBoard } from './board/flip-board'
+import { scramble } from './board/motion'
 import { AimRound } from './core/aim'
 import { ClutchRound } from './core/clutch'
 import { checkNickname } from './core/nickname'
@@ -13,6 +14,9 @@ import { scoreCard, shareCard } from './ui/score-card'
 import { Sound } from './ui/sound'
 
 const INTRO_TIME = 2600
+const OPEN_TIME = 420
+const DECODE_TIME = 750
+const COUNT_TIME = 1800
 /** Ignores a leftover tap from the round before. */
 const INTRO_LOCK = 500
 const BOOTH_IDLE = 20_000
@@ -24,6 +28,8 @@ const ROUNDS = [
   { word: 'CLUTCH', how: 'Round 3. You are alone against three rivals. Look first, then pick a play.' },
 ] as const
 
+const TICK = '<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="Best play"><path pathLength="1" d="M4 13l5.5 5.5L20 7"/></svg>'
+
 const AIM_KEYS = ' You can also use the keys Q to C, laid out like the board.'
 
 /** Keys laid out like the board, plus the number pad. */
@@ -34,11 +40,11 @@ const ZONE_KEYS: Record<string, number> = {
 
 type Screen =
   | { name: 'attract'; since: number }
-  | { name: 'intro'; since: number; round: 0 | 1 | 2 }
+  | { name: 'intro'; since: number; round: 0 | 1 | 2; from?: { x: number; y: number } }
   | { name: 'reflex'; round: ReflexRound }
   | { name: 'aim'; round: AimRound }
   | { name: 'clutch'; round: ClutchRound }
-  | { name: 'result'; id: string; playedAt: number; saved: boolean }
+  | { name: 'result'; since: number; id: string; playedAt: number; saved: boolean }
 
 export class Game {
   private readonly canvas = find<HTMLCanvasElement>('#game')
@@ -97,7 +103,7 @@ export class Game {
       event.preventDefault()
       void this.save()
     })
-    find('#again').addEventListener('click', () => this.begin(performance.now()))
+    find('#again').addEventListener('click', () => this.begin())
     find('#picture').addEventListener('click', () => void this.picture())
     this.mute.addEventListener('click', () => {
       this.sound.toggle()
@@ -115,7 +121,7 @@ export class Game {
     switch (screen.name) {
       case 'attract':
         if (this.booth) void document.documentElement.requestFullscreen?.().catch(() => {})
-        this.begin(at)
+        this.begin(pointer && this.board.toDots(pointer.clientX, pointer.clientY))
         break
       case 'intro':
         if (at - screen.since > INTRO_LOCK) this.startRound(screen.round, at)
@@ -168,9 +174,10 @@ export class Game {
     if (this.screen.name === 'clutch') this.screen.round.choose(at, index)
   }
 
-  private begin(at: number): void {
+  private begin(from?: { x: number; y: number }): void {
     this.scores = []
-    this.enter({ name: 'intro', since: at, round: 0 })
+    // Not the time of the press: starting the sound can take a moment, and the opening would be cut short.
+    this.enter({ name: 'intro', since: performance.now(), round: 0, from })
   }
 
   private startRound(round: 0 | 1 | 2, at: number): void {
@@ -203,7 +210,7 @@ export class Game {
     this.update(now)
     this.board.resize()
     this.draw(now)
-    this.board.draw(now - this.lastFrame)
+    this.board.draw((now - this.lastFrame) * this.flipSpeed(now))
     this.lastFrame = now
     requestAnimationFrame((next) => this.frame(next))
   }
@@ -230,7 +237,7 @@ export class Game {
         screen.round.update(now)
         if (screen.round.phase === 'done') {
           this.scores.push(screen.round.score)
-          this.enter({ name: 'result', id: newId(), playedAt: Date.now(), saved: false })
+          this.enter({ name: 'result', since: now, id: newId(), playedAt: Date.now(), saved: false })
           this.sound.finish()
         }
         break
@@ -256,7 +263,13 @@ export class Game {
       case 'intro': {
         const { word, how } = ROUNDS[screen.round]
         board.fill(false)
-        board.text(word, middle, 2)
+        const spent = now - screen.since
+        const still = this.lessMotion.matches
+        board.text(still ? word : scramble(word, spent / DECODE_TIME, Math.floor(spent / 110)), middle, 2)
+        if (!still && spent < OPEN_TIME) {
+          const from = screen.from ?? { x: board.cols / 2, y: middle }
+          board.openFrom(from.x, from.y, spent / OPEN_TIME)
+        }
         board.timeBar(1 - (now - screen.since) / INTRO_TIME)
         this.say((screen.round ? this.note : '') + how + (screen.round === 1 && this.keyboard.matches ? AIM_KEYS : ''))
         break
@@ -277,11 +290,19 @@ export class Game {
       case 'result': {
         const [reflex, aim, clutch] = this.scores
         board.fill(false)
-        board.text(String(total(this.scores)), middle, 3)
+        board.counter(total(this.scores), middle, 3, this.lessMotion.matches ? 1 : (now - screen.since) / COUNT_TIME)
         this.say(`Reflex ${reflex}, aim ${aim}, clutch ${clutch}. The most you can get is 3000.`)
         break
       }
     }
+  }
+
+  /** The discs turn faster while letters or digits are running, or they would never finish a turn. */
+  private flipSpeed(now: number): number {
+    const { screen } = this
+    if (screen.name === 'intro' && now - screen.since < DECODE_TIME) return 3
+    if (screen.name === 'result' && now - screen.since < COUNT_TIME) return 6
+    return 1
   }
 
   /** A ten-second loop: the title, a few targets, then the length of the game. */
@@ -350,7 +371,9 @@ export class Game {
       const over = round.phase === 'outcome'
       button.disabled = round.phase !== 'choose'
       button.classList.toggle('chosen', over && play === round.chosen)
-      button.classList.toggle('best', over && play.verdict === 'best')
+      const best = over && play.verdict === 'best'
+      if (best && !button.classList.contains('best')) button.insertAdjacentHTML('beforeend', TICK)
+      button.classList.toggle('best', best)
     })
   }
 
@@ -384,6 +407,7 @@ export class Game {
           ? `You are number ${place} on the leaderboard.`
           : 'Your score is saved. The top ten is still ahead of you.'
     this.showLeaders()
+    find('#leaders').querySelector('.mine')?.classList.add('new')
   }
 
   private async picture(): Promise<void> {
