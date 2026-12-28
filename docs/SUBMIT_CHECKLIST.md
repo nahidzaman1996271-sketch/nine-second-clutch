@@ -12,6 +12,6 @@ Due 13 January 2027, 1:00 AM Dhaka. Aim for 11 January. The game must stay onlin
 - [ ] Played on a real phone
 - [ ] Nahid has used WebStorm on the project, and the log says how
 - [x] Video under 3 minutes, public on YouTube: https://www.youtube.com/watch?v=nuJ1Nl1iYpA
-- [ ] Bracketed parts of the Devpost draft filled in
+- [x] Submitted on Devpost, 28 December 2026. It can be edited until the deadline
 - [x] AI workflow story for the bonus prize, written from the log: `AI_WORKFLOW_STORY.md` (update it if the log changes)
 - [ ] Rules read again
