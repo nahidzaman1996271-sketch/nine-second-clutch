@@ -11,7 +11,7 @@ Due 13 January 2027, 1:00 AM Dhaka. Aim for 11 January. The game must stay onlin
 - [x] Online, with the leaderboard checked there: https://nine-second-clutch.netlify.app
 - [ ] Played on a real phone
 - [ ] Nahid has used WebStorm on the project, and the log says how
-- [ ] Video under 3 minutes, public on YouTube
+- [x] Video under 3 minutes, public on YouTube: https://www.youtube.com/watch?v=nuJ1Nl1iYpA
 - [ ] Bracketed parts of the Devpost draft filled in
 - [ ] AI workflow story for the bonus prize, written from the log once the work is finished
 - [ ] Rules read again

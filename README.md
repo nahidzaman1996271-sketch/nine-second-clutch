@@ -4,6 +4,8 @@ A one-minute browser game for an event booth. A fan walks up, plays three quick 
 
 **Play it:** https://nine-second-clutch.netlify.app
 
+Watch the demo (1:35): https://www.youtube.com/watch?v=nuJ1Nl1iYpA
+
 **Booth screen:** https://nine-second-clutch.netlify.app/?booth
 
 Made for the Cloud9 x JetBrains "Sky's the Limit" hackathon, category 3 (Event Mini Game).
