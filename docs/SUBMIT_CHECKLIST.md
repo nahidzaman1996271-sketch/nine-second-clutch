@@ -1,0 +1,16 @@
+# Before submitting
+
+Due 13 January 2027, 1:00 AM Dhaka. Aim for 11 January. The game must stay online until 4 February, 5:00 AM Dhaka.
+
+- [x] The game works on this PC, and the tests pass
+- [x] MIT license at the root, `.idea` included
+- [x] JetBrains tool used, with pictures
+- [ ] Registered for the hackathon on Devpost
+- [ ] Public repository on GitHub
+- [ ] Online version, with the leaderboard checked there
+- [ ] Played on a real phone
+- [ ] Nahid has used WebStorm on the project, and the log says how
+- [ ] Video under 3 minutes, public on YouTube
+- [ ] Bracketed parts of the Devpost draft filled in
+- [ ] AI workflow story for the bonus prize, written from the log once the work is finished
+- [ ] Rules read again

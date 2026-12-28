@@ -7,10 +7,10 @@ const BOARD_HEIGHT = 780
 export function scoreCard(name: string, rounds: readonly number[], points: number): Promise<File> {
   const boardCanvas = document.createElement('canvas')
   const board = new FlipBoard(boardCanvas, () => true)
-  board.setSize(SIZE, BOARD_HEIGHT, 54)
-  board.text('NINE SECOND', 7, 1)
-  board.text('CLUTCH', 16, 1)
-  board.text(String(points), 29, 2)
+  board.setSize(SIZE, BOARD_HEIGHT, 66)
+  board.text('NINE SECOND', 8, 1)
+  board.text('CLUTCH', 18, 1)
+  board.text(String(points), 35, 2)
   board.draw(0)
 
   const canvas = document.createElement('canvas')

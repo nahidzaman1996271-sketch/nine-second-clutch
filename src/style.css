@@ -310,6 +310,10 @@ button.main:disabled {
     padding: 1rem 1.25rem;
   }
 
+  [data-screen='result'] #mute {
+    display: none;
+  }
+
   .name-row {
     flex-wrap: wrap;
   }
