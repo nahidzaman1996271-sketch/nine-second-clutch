@@ -1,0 +1,14 @@
+node_modules/
+dist/
+tmp/
+.npm-cache/
+.npmrc
+.env
+.env.*
+!.env.example
+*.log
+.claude/
+.idea/workspace.xml
+.idea/shelf/
+.idea/httpRequests/
+.idea/dataSources*
