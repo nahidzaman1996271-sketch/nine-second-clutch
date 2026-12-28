@@ -5,7 +5,8 @@ Due 13 January 2027, 1:00 AM Dhaka. Aim for 11 January. The game must stay onlin
 - [x] The game works on this PC, and the tests pass
 - [x] MIT license at the root, `.idea` included
 - [x] JetBrains tool used, with pictures
-- [ ] Registered for the hackathon on Devpost
+- [x] Registered for the hackathon on Devpost
+- [x] Devpost draft filled in, except the video, the age and eligibility boxes, two opinion questions and the bonus prize
 - [x] Public repository: https://github.com/nahidzaman1996271-sketch/nine-second-clutch
 - [x] Online, with the leaderboard checked there: https://nine-second-clutch.netlify.app
 - [ ] Played on a real phone
