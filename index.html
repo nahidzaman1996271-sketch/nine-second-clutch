@@ -3,11 +3,41 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A 60-second game: test your reflexes, your aim and one quick decision." />
+    <meta name="theme-color" content="#141516" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <title>Nine Second Clutch</title>
   </head>
   <body>
-    <canvas id="game" role="img" aria-label="Game board"></canvas>
-    <p id="message" role="status"></p>
+    <main>
+      <canvas id="game" role="img" aria-label="Game board"></canvas>
+      <section id="controls">
+        <p id="message" role="status"></p>
+        <div id="choices" hidden></div>
+        <form id="result" hidden>
+          <div class="name-row">
+            <label for="nickname">Nickname</label>
+            <input id="nickname" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" />
+            <button id="save" type="submit" class="main">Join the leaderboard</button>
+          </div>
+          <div class="more-row">
+            <button id="again" type="button">Play again</button>
+            <button id="picture" type="button">Get a picture</button>
+          </div>
+          <p id="save-note" role="status"></p>
+        </form>
+      </section>
+    </main>
+    <aside id="side" hidden>
+      <h1 id="side-title">Leaderboard</h1>
+      <ol id="leaders"></ol>
+      <p id="no-leaders">No scores yet. Yours could be the first.</p>
+      <div id="join" hidden>
+        <div id="qr"></div>
+        <p>Scan to play on your phone</p>
+      </div>
+    </aside>
+    <button id="mute" type="button"></button>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

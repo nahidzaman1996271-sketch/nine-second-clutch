@@ -25,16 +25,22 @@ export class FlipBoard {
     this.pen = pen
   }
 
-  /** Fits whole dots to the canvas. Returns true when the number of dots changed. */
+  /** Fits whole dots to the canvas on the page. Returns true when the size changed. */
   resize(): boolean {
     const scale = Math.min(window.devicePixelRatio || 1, 2)
     const width = Math.round(this.canvas.clientWidth * scale)
     const height = Math.round(this.canvas.clientHeight * scale)
-    if (width === this.canvas.width && height === this.canvas.height) return false
+    if (!width || !height || (width === this.canvas.width && height === this.canvas.height)) return false
+    this.setSize(width, height, width > height ? 72 : 40)
+    return true
+  }
+
+  setSize(width: number, height: number, across: number): void {
     this.canvas.width = width
     this.canvas.height = height
-    const across = width > height ? 72 : 40
     this.cell = Math.max(4, Math.floor(width / across))
+    // A wide, low board still needs enough rows for the clutch field.
+    if (height / this.cell < 24) this.cell = Math.max(4, Math.floor(height / 24))
     this.cols = Math.floor(width / this.cell)
     this.rows = Math.floor(height / this.cell)
     this.left = Math.floor((width - this.cols * this.cell) / 2)
@@ -42,7 +48,16 @@ export class FlipBoard {
     this.wanted = new Uint8Array(this.cols * this.rows)
     this.turned = new Float32Array(this.cols * this.rows)
     this.repaintAll = true
-    return true
+  }
+
+  /** Turns a position on the page into dots. */
+  toDots(clientX: number, clientY: number): { x: number; y: number } {
+    const box = this.canvas.getBoundingClientRect()
+    const scale = this.canvas.width / box.width
+    return {
+      x: ((clientX - box.left) * scale - this.left) / this.cell - 0.5,
+      y: ((clientY - box.top) * scale - this.top) / this.cell - 0.5,
+    }
   }
 
   fill(on: boolean): void {
@@ -56,6 +71,25 @@ export class FlipBoard {
 
   rect(col: number, row: number, width: number, height: number, on = true): void {
     for (let y = row; y < row + height; y++) for (let x = col; x < col + width; x++) this.set(x, y, on)
+  }
+
+  disc(middleX: number, middleY: number, radius: number, on = true): void {
+    for (let y = Math.floor(middleY - radius); y <= middleY + radius; y++) {
+      for (let x = Math.floor(middleX - radius); x <= middleX + radius; x++) {
+        if (Math.hypot(x - middleX, y - middleY) <= radius) this.set(x, y, on)
+      }
+    }
+  }
+
+  /** A line along the bottom that gets shorter. `share` goes from 1 to 0. */
+  timeBar(share: number): void {
+    const width = Math.ceil(this.cols * Math.min(1, Math.max(0, share)))
+    this.rect(Math.floor((this.cols - width) / 2), this.rows - 1, width, 1)
+  }
+
+  /** Turns off everything right of `col`, which makes a scene arrive from the left. */
+  cutAfter(col: number): void {
+    this.rect(col, 0, this.cols - col, this.rows, false)
   }
 
   /** Draws centred text. Uses the largest letters that fit, up to `maxSize` dots per letter dot. */
